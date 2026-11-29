@@ -179,3 +179,52 @@ def test_legacy_ovf1_time_description(tmp_path):
     frame, seconds = mx3sw.read_ovf(path, return_times=True)
     np.testing.assert_array_equal(frame, data)
     assert seconds == 2e-9
+
+
+# --- plot_dispersion ---------------------------------------------------------
+
+def _wave_map():
+    dt, dx, f0, k0 = 25e-12, 10e-9, 8e9, 2 * np.pi / 200e-9
+    t = np.arange(256)[:, None] * dt
+    x = np.arange(128)[None, :] * dx
+    return mx3sw.dispersion_map(np.cos(k0 * x - 2 * np.pi * f0 * t), dt=dt, dx=dx), (k0, f0)
+
+
+def test_plot_dispersion_draws_map_and_theory():
+    plt = pytest.importorskip("matplotlib.pyplot")
+    (k, f, power), (k0, f0) = _wave_map()
+    ax = mx3sw.plot_dispersion(k, f, power, kmax=60e6, fmax=20e9,
+                               theory=lambda kk: np.full_like(kk, f0))
+    try:
+        mesh = ax.collections[0]
+        assert mesh.get_array().max() == pytest.approx(0.0)      # log of normalised power
+        assert ax.get_xlim() == pytest.approx((-60, 60))         # rad/um
+        assert ax.get_ylim() == pytest.approx((0, 20))           # GHz
+        line = ax.lines[0]
+        assert np.allclose(line.get_ydata(), f0 * 1e-9)
+        assert ax.get_xlabel() == "k (rad/µm)" and ax.get_ylabel() == "f (GHz)"
+    finally:
+        plt.close(ax.figure)
+
+
+def test_plot_dispersion_linear_scale_and_units():
+    plt = pytest.importorskip("matplotlib.pyplot")
+    (k, f, power), _ = _wave_map()
+    fig, ax = plt.subplots()
+    try:
+        out = mx3sw.plot_dispersion(k, f, power, ax=ax, log=False, k_unit="rad/m",
+                                    f_unit="Hz", colorbar=False)
+        assert out is ax
+        assert ax.collections[0].get_array().max() == pytest.approx(1.0)
+        assert len(fig.axes) == 1                                # no colour bar added
+    finally:
+        plt.close(fig)
+
+
+def test_plot_dispersion_rejects_bad_input():
+    pytest.importorskip("matplotlib")
+    (k, f, power), _ = _wave_map()
+    with pytest.raises(ValueError, match="shape"):
+        mx3sw.plot_dispersion(k, f, power.T)
+    with pytest.raises(ValueError, match="k_unit"):
+        mx3sw.plot_dispersion(k, f, power, k_unit="1/m")
