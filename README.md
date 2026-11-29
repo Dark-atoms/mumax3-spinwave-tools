@@ -8,7 +8,7 @@ Small, tested Python helpers for the analysis steps that come up in almost every
 
 - **Read output**: `table.txt` → pandas DataFrame, and OVF files (2.0 text / binary 4 / binary 8, OVF 1.0) → NumPy, without needing `mumax3-convert`
 - **Spectra**: windowed FFT of a time signal and its peak frequency (FMR, mode frequencies), with resampling for the uneven save times of `table.txt`
-- **Dispersion**: 2D FFT of m(t, x) → f(k) map
+- **Dispersion**: 2D FFT of m(t, x) → f(k) map, and `plot_dispersion` to draw it on a log scale with an optional theory curve
 - **Wavelength**: from peak spacing along a spin-wave profile
 - **Theory checks**: in-plane Kittel formula, exchange dispersion, Kittel fit for Msat
 - **Run**: write a script, run MuMax3, get the table back
@@ -46,6 +46,9 @@ print(mx3sw.peak_frequency(table["mx"], times=table["t"]) / 1e9, "GHz")
 files, m = mx3sw.read_ovf_series("sim.out", "m*.ovf")   # (time, 3, z, y, x)
 mx_line = m[:, 0, 0, m.shape[3] // 2, :]                # m_x along the centre line
 k, f, power = mx3sw.dispersion_map(mx_line, dt=25e-12, dx=10e-9)
+
+# Plot it (needs matplotlib), with an optional theory curve on top
+ax = mx3sw.plot_dispersion(k, f, power, kmax=150e6, fmax=20e9)
 ```
 
 To read the actual saved simulation times, use
@@ -107,7 +110,7 @@ GitHub's **"Cite this repository"** button (right sidebar) gives APA and BibTeX 
 @software{mandal_mx3sw_2026,
   author  = {Mandal, Subhrojyoti},
   title   = {mx3sw: spin-wave analysis tools for MuMax3},
-  version = {0.3.0},
+  version = {0.4.0},
   year    = {2026},
   doi     = {10.5281/zenodo.24375849},
   url     = {https://github.com/Dark-atoms/mumax3-spinwave-tools},
