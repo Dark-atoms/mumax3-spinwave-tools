@@ -2,6 +2,10 @@
 
 [![tests](https://github.com/Dark-atoms/mumax3-spinwave-tools/actions/workflows/tests.yml/badge.svg)](https://github.com/Dark-atoms/mumax3-spinwave-tools/actions/workflows/tests.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24375849.svg)](https://doi.org/10.5281/zenodo.24375849)
+[![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)](pyproject.toml)
+[![Version](https://img.shields.io/badge/version-0.4.0-informational.svg)](CITATION.cff)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/Dark-atoms/mumax3-spinwave-tools.svg)](https://github.com/Dark-atoms/mumax3-spinwave-tools/commits)
 
 Small, tested Python helpers for the analysis steps that come up in almost every
 [MuMax3](https://mumax.github.io/) spin-wave simulation:
@@ -21,13 +25,33 @@ The OVF reader gives arrays shaped `(component, z, y, x)`, the same layout as `m
   <em>Example: Damon–Eshbach dispersion f(k) of a 1 µm Permalloy waveguide at 50 mT, from a 2D FFT of m<sub>y</sub>(t, y) in MuMax3 output, the kind of map the dispersion helpers produce.</em>
 </p>
 
+## Contents
+
+- [Install](#install)
+- [Quick start](#quick-start)
+- [API overview](#api-overview)
+- [Examples](#examples)
+- [Tests](#tests)
+- [Formulas](#formulas)
+- [Related projects](#related-projects)
+- [How to cite](#how-to-cite)
+- [Contributing](#contributing)
+- [License](#license)
+
 ## Install
+
+**Requirements:** Python 3.9+, with NumPy, SciPy and pandas (installed automatically). Matplotlib is optional, for plotting.
 
 ```bash
 git clone https://github.com/Dark-atoms/mumax3-spinwave-tools
 cd mumax3-spinwave-tools
-pip install -e ".[plot,test]"
+pip install -e ".[plot,test]"     # or just: pip install -e .
 ```
+
+| Extra | Adds | Needed for |
+|---|---|---|
+| `plot` | matplotlib | `plot_dispersion` |
+| `test` | pytest | running the test suite |
 
 Analysis functions work on any machine. Running simulations (`run_mumax3`, the examples) needs MuMax3 and an NVIDIA GPU.
 
@@ -59,6 +83,28 @@ Missing, malformed or non-finite time metadata gives `numpy.nan`, not an inferre
 time. For one file, `m, time = mx3sw.read_ovf("m000000.ovf", return_times=True)`
 reads its `Total simulation time` description (or OVF 1.0's `Time (s)`).
 Calls without `return_times=True` keep their original return values.
+
+## API overview
+
+Everything is importable from the top-level `mx3sw` package.
+
+| Module | Function | Purpose |
+|---|---|---|
+| `io` | `read_table(path)` | MuMax3 `table.txt` → pandas DataFrame |
+| `io` | `read_ovf(path, return_times=False)` | One OVF file → array `(component, z, y, x)` |
+| `io` | `read_ovf_series(folder, pattern="m*.ovf", return_times=False)` | A series of OVF files → array `(time, component, z, y, x)` |
+| `spectrum` | `fft_spectrum(signal, dt, window="hann")` | Windowed FFT of a time signal |
+| `spectrum` | `peak_frequency(signal, dt=None, fmin=0, fmax=None, times=...)` | Frequency of the strongest peak |
+| `spectrum` | `resample_uniform(times, signal)` | Resample unevenly saved data onto an even time grid |
+| `spectrum` | `dispersion_map(m_tx, dt, dx)` | 2D FFT of m(t, x) → `k`, `f`, power |
+| `spectrum` | `wavelength_from_profile(x, profile)` | Wavelength from peak spacing |
+| `plot` | `plot_dispersion(k, f, power, ...)` | Log-scale f(k) map, with optional theory curve |
+| `theory` | `kittel_inplane(B, Ms)` | In-plane thin-film Kittel frequency |
+| `theory` | `exchange_dispersion(k, B, Aex, Ms)` | Exchange spin-wave dispersion |
+| `theory` | `fit_kittel_ms(B, f)` | Fit Msat from an f(B) sweep |
+| `run` | `run_mumax3(script, name, workdir=".")` | Write a `.mx3` script, run MuMax3, return the table |
+
+Constants `GAMMA` and `MU0` are also exported. See the docstrings for full signatures.
 
 ## Examples
 
@@ -123,6 +169,11 @@ If you copy or adapt the code, the MIT license requires keeping the copyright no
 ## Contributing
 
 Issues and pull requests are welcome, especially other analysis steps you repeat in your own MuMax3 work.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report a problem, set up a development install and open a pull request. In short:
+
+1. Fork the repo and create a branch.
+2. Add a test for new behaviour in `tests/test_mx3sw.py`.
+3. Run `python -m pytest` and open a pull request describing the change.
 
 Thanks to [jwalith4418-Mj](https://github.com/jwalith4418-Mj) for adding OVF simulation-time support (#3).
 
