@@ -84,6 +84,42 @@ def test_peak_frequency_uneven_times():
     assert mx3sw.peak_frequency(sig, times=t) == pytest.approx(9.25e9, rel=0.01)
 
 
+@pytest.mark.parametrize(("options", "expected"), [([], 9.25e9), (["--column", "mx"], 5.5e9)])
+def test_peak_cli_with_uneven_times(tmp_path, capsys, options, expected):
+    from mx3sw.cli import main
+
+    t = np.cumsum(np.random.default_rng(1).uniform(20e-12, 30e-12, 800))
+    path = tmp_path / "table with spaces.txt"
+    np.savetxt(
+        path,
+        np.column_stack((t, np.sin(2 * np.pi * 5.5e9 * t), np.sin(2 * np.pi * 9.25e9 * t))),
+        delimiter="\t",
+        header="t (s)\tmx ()\tmy ()",
+    )
+
+    assert main(["peak", str(path), *options]) == 0
+
+    value, unit = capsys.readouterr().out.split()
+    assert float(value) == pytest.approx(expected, rel=0.01)
+    assert unit == "Hz"
+
+
+@pytest.mark.parametrize(("header", "missing"), [("x ()\tmy ()", "t"), ("t (s)\tmx ()", "my")])
+def test_peak_cli_reports_missing_column(tmp_path, capsys, header, missing):
+    from mx3sw.cli import main
+
+    path = tmp_path / "table.txt"
+    path.write_text(f"# {header}\n0\t0.1\n1e-11\t0.2\n", encoding="utf-8")
+
+    with pytest.raises(SystemExit) as exc:
+        main(["peak", str(path)])
+
+    result = capsys.readouterr()
+    assert exc.value.code == 2
+    assert f"missing column {missing!r}" in result.err
+    assert not result.out
+
+
 def test_dispersion_map_finds_wave():
     dt, dx = 25e-12, 10e-9
     t = np.arange(512)[:, None] * dt

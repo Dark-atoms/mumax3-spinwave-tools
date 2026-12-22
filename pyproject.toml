@@ -13,6 +13,9 @@ requires-python = ">=3.9"
 dependencies = ["numpy", "scipy", "pandas"]
 keywords = ["mumax3", "micromagnetics", "spin waves", "magnonics", "OVF"]
 
+[project.scripts]
+mx3sw = "mx3sw.cli:main"
+
 [project.optional-dependencies]
 plot = ["matplotlib"]
 test = ["pytest"]

@@ -57,6 +57,15 @@ Analysis functions work on any machine. Running simulations (`run_mumax3`, the e
 
 ## Quick start
 
+To print the peak frequency in Hz from a saved table:
+
+```bash
+mx3sw peak sim.out/table.txt --column my
+```
+
+The default signal column is `my`. The command uses the `t` column to
+account for uneven save times, just like the Python example below.
+
 ```python
 import mx3sw
 
