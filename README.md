@@ -65,6 +65,11 @@ mx3sw peak sim.out/table.txt --column my
 
 The default signal column is `my`. The command uses the `t` column to
 account for uneven save times, just like the Python example below.
+`--fmin` and `--fmax` (in Hz) restrict the search to a frequency range:
+
+```bash
+mx3sw peak sim.out/table.txt --column my --fmin 2e9 --fmax 4e9
+```
 
 ```python
 import mx3sw

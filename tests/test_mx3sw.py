@@ -104,6 +104,22 @@ def test_peak_cli_with_uneven_times(tmp_path, capsys, options, expected):
     assert unit == "Hz"
 
 
+def test_peak_cli_frequency_range_picks_the_weaker_peak(tmp_path, capsys):
+    from mx3sw.cli import main
+
+    dt = 25e-12
+    t = np.arange(4000) * dt
+    path = tmp_path / "table.txt"
+    np.savetxt(path, np.column_stack((t, np.sin(2 * np.pi * 7.5e9 * t) + 0.2 * np.sin(2 * np.pi * 3e9 * t))),
+               delimiter="\t", header="t (s)\tmy ()")
+
+    assert main(["peak", str(path), "--fmin", "2e9", "--fmax", "4e9"]) == 0
+
+    value, unit = capsys.readouterr().out.split()
+    assert float(value) == pytest.approx(3e9, rel=0.01)
+    assert unit == "Hz"
+
+
 @pytest.mark.parametrize(("header", "missing"), [("x ()\tmy ()", "t"), ("t (s)\tmx ()", "my")])
 def test_peak_cli_reports_missing_column(tmp_path, capsys, header, missing):
     from mx3sw.cli import main

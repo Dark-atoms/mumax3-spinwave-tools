@@ -13,6 +13,8 @@ def main(argv=None):
     peak = commands.add_parser("peak", help="print the peak frequency of a table column")
     peak.add_argument("table", type=Path, help="path to table.txt")
     peak.add_argument("--column", default="my", help="signal column (default: %(default)s)")
+    peak.add_argument("--fmin", type=float, default=0.0, help="lowest frequency to search, in Hz (default: %(default)s)")
+    peak.add_argument("--fmax", type=float, default=None, help="highest frequency to search, in Hz (default: no limit)")
     args = parser.parse_args(argv)
 
     try:
@@ -25,7 +27,7 @@ def main(argv=None):
             peak.error(f"{args.table}: missing column {column!r}")
 
     try:
-        frequency = peak_frequency(table[args.column], times=table["t"])
+        frequency = peak_frequency(table[args.column], times=table["t"], fmin=args.fmin, fmax=args.fmax)
     except ValueError as exc:
         peak.error(f"{args.table}: {exc}")
 
