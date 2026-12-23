@@ -1,17 +1,31 @@
 [build-system]
-requires = ["setuptools>=64"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "mx3sw"
-version = "0.4.0"
+version = "0.5.0"
 description = "Small helpers for spin-wave analysis of MuMax3 simulations"
 readme = "README.md"
-license = { text = "MIT" }
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "Subhrojyoti Mandal" }]
 requires-python = ">=3.9"
 dependencies = ["numpy", "scipy", "pandas"]
 keywords = ["mumax3", "micromagnetics", "spin waves", "magnonics", "OVF"]
+
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Science/Research",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Physics",
+]
+
+[project.urls]
+Homepage = "https://github.com/Dark-atoms/mumax3-spinwave-tools"
+Issues = "https://github.com/Dark-atoms/mumax3-spinwave-tools/issues"
+Changelog = "https://github.com/Dark-atoms/mumax3-spinwave-tools/releases"
 
 [project.scripts]
 mx3sw = "mx3sw.cli:main"

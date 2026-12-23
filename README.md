@@ -2,9 +2,9 @@
 
 [![tests](https://github.com/Dark-atoms/mumax3-spinwave-tools/actions/workflows/tests.yml/badge.svg)](https://github.com/Dark-atoms/mumax3-spinwave-tools/actions/workflows/tests.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24375849.svg)](https://doi.org/10.5281/zenodo.24375849)
-[![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)](pyproject.toml)
-[![Version](https://img.shields.io/badge/version-0.4.0-informational.svg)](CITATION.cff)
-[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://github.com/Dark-atoms/mumax3-spinwave-tools/blob/main/pyproject.toml)
+[![Version](https://img.shields.io/badge/version-0.5.0-informational.svg)](https://github.com/Dark-atoms/mumax3-spinwave-tools/blob/main/CITATION.cff)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/Dark-atoms/mumax3-spinwave-tools/blob/main/LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/Dark-atoms/mumax3-spinwave-tools.svg)](https://github.com/Dark-atoms/mumax3-spinwave-tools/commits)
 
 Small, tested Python helpers for the analysis steps that come up in almost every
@@ -117,19 +117,20 @@ Constants `GAMMA` and `MU0` are also exported. See the docstrings for full signa
 
 ## Examples
 
-Both figures below come from [`examples/tutorial.ipynb`](examples/tutorial.ipynb), which runs in seconds on synthetic data (no MuMax3 or GPU needed).
+Both figures below come from [`examples/tutorial.ipynb`](https://github.com/Dark-atoms/mumax3-spinwave-tools/blob/main/examples/tutorial.ipynb), which runs in seconds on synthetic data (no MuMax3 or GPU needed).
 
-![FMR peak: fixed dt vs. resampled times](docs/images/fmr_spectrum.svg)
+![FMR peak: fixed dt vs. resampled times](https://raw.githubusercontent.com/Dark-atoms/mumax3-spinwave-tools/main/docs/images/fmr_spectrum.svg)
 
 *Left as is, the uneven save times in `table.txt` move the FMR peak by about 8% here; `times=` recovers the true frequency.*
 
-![Dispersion from the 2D FFT vs. exchange theory](docs/images/dispersion.svg)
+![Dispersion from the 2D FFT vs. exchange theory](https://raw.githubusercontent.com/Dark-atoms/mumax3-spinwave-tools/main/docs/images/dispersion.svg)
 
 *The 2D FFT ridge of m(t, x) follows the analytical exchange dispersion. A wave travelling in +x appears at k > 0, f > 0.*
 
 | Script | What it shows |
 |---|---|
 | `examples/tutorial.ipynb` | Step-by-step: FMR frequency from `table.txt`, dispersion from m(t, x) |
+| `examples/kittel_fit.ipynb` | FMR field sweep to Msat, on tables from a single-spin model (no MuMax3 or GPU needed) |
 | `examples/01_permalloy_dispersion.py` | Sinc-pulse excitation in a Permalloy waveguide, f(k) map vs. exchange theory |
 | `examples/02_kittel_sweep.py` | FMR frequency vs. bias field, Kittel fit recovers Msat |
 
@@ -159,13 +160,13 @@ mx3sw has a small, dependency-free OVF reader so it works on its own, but its fo
 ## How to cite
 
 If you use mx3sw in work that leads to a publication, please cite it.
-GitHub's **"Cite this repository"** button (right sidebar) gives APA and BibTeX from [`CITATION.cff`](CITATION.cff), or use:
+GitHub's **"Cite this repository"** button (right sidebar) gives APA and BibTeX from [`CITATION.cff`](https://github.com/Dark-atoms/mumax3-spinwave-tools/blob/main/CITATION.cff), or use:
 
 ```bibtex
 @software{mandal_mx3sw_2026,
   author  = {Mandal, Subhrojyoti},
   title   = {mx3sw: spin-wave analysis tools for MuMax3},
-  version = {0.4.0},
+  version = {0.5.0},
   year    = {2026},
   doi     = {10.5281/zenodo.24375849},
   url     = {https://github.com/Dark-atoms/mumax3-spinwave-tools},
@@ -173,19 +174,19 @@ GitHub's **"Cite this repository"** button (right sidebar) gives APA and BibTeX 
 }
 ```
 
-If you copy or adapt the code, the MIT license requires keeping the copyright notice in [LICENSE](LICENSE).
+If you copy or adapt the code, the MIT license requires keeping the copyright notice in [LICENSE](https://github.com/Dark-atoms/mumax3-spinwave-tools/blob/main/LICENSE).
 
 ## Contributing
 
 Issues and pull requests are welcome, especially other analysis steps you repeat in your own MuMax3 work.
-See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report a problem, set up a development install and open a pull request. In short:
+See [CONTRIBUTING.md](https://github.com/Dark-atoms/mumax3-spinwave-tools/blob/main/CONTRIBUTING.md) for how to report a problem, set up a development install and open a pull request. In short:
 
 1. Fork the repo and create a branch.
 2. Add a test for new behaviour in `tests/test_mx3sw.py`.
 3. Run `python -m pytest` and open a pull request describing the change.
 
-Thanks to [jwalith4418-Mj](https://github.com/jwalith4418-Mj) for adding OVF simulation-time support (#3).
+Thanks to [jwalith4418-Mj](https://github.com/jwalith4418-Mj) for adding OVF simulation-time support (#3), and to [Eljees](https://github.com/Eljees) for the `mx3sw peak` command (#7).
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](https://github.com/Dark-atoms/mumax3-spinwave-tools/blob/main/LICENSE).
