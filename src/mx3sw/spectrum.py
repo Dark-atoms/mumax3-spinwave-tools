@@ -18,6 +18,8 @@ def resample_uniform(times, signal):
     Returns ``(dt, resampled_signal)``.
     """
     times = np.asarray(times, dtype=float)
+    if times.size < 2:
+        raise ValueError(f"Need at least 2 time samples, got {times.size}")
     grid = np.linspace(times[0], times[-1], times.size)
     return float(grid[1] - grid[0]), np.interp(grid, times, np.asarray(signal, dtype=float))
 

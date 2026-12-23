@@ -120,6 +120,27 @@ def test_peak_cli_reports_missing_column(tmp_path, capsys, header, missing):
     assert not result.out
 
 
+@pytest.mark.parametrize("n", [0, 1])
+def test_resample_uniform_needs_two_samples(n):
+    with pytest.raises(ValueError, match=f"at least 2 time samples, got {n}"):
+        mx3sw.resample_uniform(np.zeros(n), np.zeros(n))
+
+
+def test_peak_cli_reports_single_row_table(tmp_path, capsys):
+    from mx3sw.cli import main
+
+    path = tmp_path / "table.txt"
+    path.write_text("# t (s)\tmy ()\n0\t0.1\n", encoding="utf-8")
+
+    with pytest.raises(SystemExit) as exc:
+        main(["peak", str(path)])
+
+    result = capsys.readouterr()
+    assert exc.value.code == 2
+    assert "at least 2 time samples, got 1" in result.err
+    assert not result.out
+
+
 def test_dispersion_map_finds_wave():
     dt, dx = 25e-12, 10e-9
     t = np.arange(512)[:, None] * dt
