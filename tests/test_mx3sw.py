@@ -77,6 +77,13 @@ def test_peak_frequency():
     assert mx3sw.peak_frequency(sig, dt) == pytest.approx(7.5e9, rel=0.01)
 
 
+def test_peak_frequency_rejects_a_signal_without_a_peak():
+    with pytest.raises(ValueError, match="No signal in the requested frequency range"):
+        mx3sw.peak_frequency([0.0, 1.0], dt=1e-11)  # two samples: the Hann window is zero
+    with pytest.raises(ValueError, match="No signal in the requested frequency range"):
+        mx3sw.peak_frequency(np.ones(32), dt=25e-12)  # constant signal
+
+
 def test_peak_frequency_uneven_times():
     rng = np.random.default_rng(1)
     t = np.cumsum(rng.uniform(20e-12, 30e-12, 800))

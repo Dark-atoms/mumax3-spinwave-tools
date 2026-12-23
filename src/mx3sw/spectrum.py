@@ -75,7 +75,10 @@ def peak_frequency(signal, dt: float | None = None, fmin: float = 0.0,
         mask &= freq <= fmax
     if not mask.any():
         raise ValueError("No frequency bins in the requested range")
-    return float(freq[mask][np.argmax(amp[mask])])
+    freq, amp = freq[mask], amp[mask]
+    if not amp.any():
+        raise ValueError("No signal in the requested frequency range")
+    return float(freq[np.argmax(amp)])
 
 
 def dispersion_map(m_tx, dt: float, dx: float, window: bool = True):
