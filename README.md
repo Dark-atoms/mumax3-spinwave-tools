@@ -67,6 +67,7 @@ The default signal column is `my`. The command uses the `t` column to
 account for uneven save times, just like the Python example below.
 
 ```python
+import numpy as np
 import mx3sw
 
 # FMR frequency from the average magnetisation
@@ -82,6 +83,20 @@ k, f, power = mx3sw.dispersion_map(mx_line, dt=25e-12, dx=10e-9)
 
 # Plot it (needs matplotlib), with an optional theory curve on top
 ax = mx3sw.plot_dispersion(k, f, power, kmax=150e6, fmax=20e9)
+```
+
+For a run driven at one frequency, get the wavelength and decay length from the
+phase and amplitude along the waveguide:
+
+```python
+files, m, t = mx3sw.read_ovf_series("cw.out", return_times=True)
+steady = t > 10e-9                                      # skip the start-up transient
+line = m[steady, 0, 0, m.shape[3] // 2, :]              # m_x along the centre line
+z = mx3sw.phasor(line, t[steady], freq=9e9)             # abs(z), np.angle(z)
+x = np.arange(z.size) * 10e-9
+part = slice(300, 900)                                  # away from the antenna and the ends
+k, decay_length = mx3sw.fit_travelling_wave(x[part], z[part])
+print(2 * np.pi / abs(k) * 1e9, "nm")
 ```
 
 To read the actual saved simulation times, use
@@ -107,9 +122,12 @@ Everything is importable from the top-level `mx3sw` package.
 | `spectrum` | `resample_uniform(times, signal)` | Resample unevenly saved data onto an even time grid |
 | `spectrum` | `dispersion_map(m_tx, dt, dx)` | 2D FFT of m(t, x) → `k`, `f`, power |
 | `spectrum` | `wavelength_from_profile(x, profile)` | Wavelength from peak spacing |
+| `phase` | `phasor(signal, times, freq)` | Amplitude and phase at the drive frequency, for one signal or a whole map |
+| `phase` | `fit_travelling_wave(x, z)` | Wave number and decay length from a phasor profile |
 | `plot` | `plot_dispersion(k, f, power, ...)` | Log-scale f(k) map, with optional theory curve |
 | `theory` | `kittel_inplane(B, Ms)` | In-plane thin-film Kittel frequency |
 | `theory` | `exchange_dispersion(k, B, Aex, Ms)` | Exchange spin-wave dispersion |
+| `theory` | `film_dispersion(k, B, Ms, Aex, thickness, geometry, Ku=0)` | Thin-film dispersion with dipolar terms: backward volume, Damon-Eshbach or forward volume |
 | `theory` | `fit_kittel_ms(B, f)` | Fit Msat from an f(B) sweep |
 | `run` | `run_mumax3(script, name, workdir=".")` | Write a `.mx3` script, run MuMax3, return the table |
 
@@ -127,12 +145,17 @@ Both figures below come from [`examples/tutorial.ipynb`](https://github.com/Dark
 
 *The 2D FFT ridge of m(t, x) follows the analytical exchange dispersion. A wave travelling in +x appears at k > 0, f > 0.*
 
+![Thin-film dispersion of a 100 nm YIG film in three geometries](https://raw.githubusercontent.com/Dark-atoms/mumax3-spinwave-tools/main/docs/images/film_modes.svg)
+
+*From `examples/03_film_modes.py`: the direction of the magnetisation changes the dispersion, and the exchange-only curve misses this at long wavelengths.*
+
 | Script | What it shows |
 |---|---|
 | `examples/tutorial.ipynb` | Step-by-step: FMR frequency from `table.txt`, dispersion from m(t, x) |
 | `examples/kittel_fit.ipynb` | FMR field sweep to Msat, on tables from a single-spin model (no MuMax3 or GPU needed) |
 | `examples/01_permalloy_dispersion.py` | Sinc-pulse excitation in a Permalloy waveguide, f(k) map vs. exchange theory |
 | `examples/02_kittel_sweep.py` | FMR frequency vs. bias field, Kittel fit recovers Msat |
+| `examples/03_film_modes.py` | Backward-volume, Damon-Eshbach and forward-volume dispersion of a YIG film (no MuMax3 or GPU needed) |
 
 ## Tests
 
@@ -147,7 +170,15 @@ The tests use synthetic data (OVF round-trips, known sine waves, known Kittel cu
 - Kittel (in-plane thin film): f = γ/2π · √(B (B + μ₀Mₛ))
 - Exchange dispersion: f = γ/2π · (B + 2A_ex k² / Mₛ)
 
-Dipolar contributions are not included in `exchange_dispersion`; use it as a guide for short wavelengths.
+- Thin film with dipolar terms (`film_dispersion`): f = γ/2π · √(b₁ b₂), with Bₖ = B + 2A_ex k² / Mₛ and P = 1 − (1 − e^(−kd)) / (kd):
+
+| Geometry | Magnetisation | b₁ | b₂ |
+|---|---|---|---|
+| `"BV"` backward volume | in plane, along k | Bₖ | Bₖ + μ₀Mₛ (1 − P) |
+| `"DE"` Damon-Eshbach | in plane, across k | Bₖ + μ₀Mₛ P | Bₖ + μ₀Mₛ (1 − P) |
+| `"FV"` forward volume | out of plane | Bₖ − μ₀Mₛ | b₁ + μ₀Mₛ P |
+
+Dipolar contributions are not included in `exchange_dispersion`; use it as a guide for short wavelengths. `film_dispersion` is the lowest mode of an infinite film (B. A. Kalinikos and A. N. Slavin, [J. Phys. C 19, 7013 (1986)](https://doi.org/10.1088/0022-3719/19/35/014)). A narrow strip will differ, because its edges change the internal field.
 
 ## Related projects
 
