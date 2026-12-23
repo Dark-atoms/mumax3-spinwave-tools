@@ -84,6 +84,20 @@ def test_peak_frequency_uneven_times():
     assert mx3sw.peak_frequency(sig, times=t) == pytest.approx(9.25e9, rel=0.01)
 
 
+def test_peak_frequency_two_rows_raises():
+    # With two samples the Hann window is zero at both, so the spectrum is all zeros.
+    t = np.array([0.0, 1e-11])
+    sig = np.array([0.1, 0.2])
+    with pytest.raises(ValueError, match="No signal in the requested frequency range"):
+        mx3sw.peak_frequency(sig, times=t)
+
+
+def test_peak_frequency_constant_signal_raises():
+    t = np.arange(64) * 25e-12
+    with pytest.raises(ValueError, match="No signal in the requested frequency range"):
+        mx3sw.peak_frequency(np.full(t.size, 0.3), 25e-12)
+
+
 @pytest.mark.parametrize(("options", "expected"), [([], 9.25e9), (["--column", "mx"], 5.5e9)])
 def test_peak_cli_with_uneven_times(tmp_path, capsys, options, expected):
     from mx3sw.cli import main

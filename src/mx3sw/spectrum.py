@@ -68,13 +68,27 @@ def peak_frequency(signal, dt: float | None = None, fmin: float = 0.0,
     """Frequency (Hz) of the strongest spectral peak between ``fmin`` and ``fmax``.
 
     Accepts the same ``times=`` keyword as :func:`fft_spectrum`.
+
+    Raises ``ValueError`` when the spectrum has no signal in the requested
+    range, e.g. a constant signal or a table so short that the window zeroes
+    every sample (a two-row table with the default Hann window).
     """
+    y = np.asarray(signal, dtype=float)
     freq, amp = fft_spectrum(signal, dt, **kw)
     mask = freq > fmin
     if fmax is not None:
         mask &= freq <= fmax
     if not mask.any():
         raise ValueError("No frequency bins in the requested range")
+    spread = float(np.ptp(y)) if y.size else 0.0
+    peak = float(amp[mask].max())
+    # A spectrum whose largest peak in range is numerical noise relative to the
+    # signal's own range carries no frequency: do not report a bin picked by noise.
+    if spread == 0.0 or peak <= 1e-9 * spread:
+        raise ValueError(
+            "No signal in the requested frequency range: the spectrum is zero there "
+            "(a constant signal, too few samples for the window, or nothing in that band)"
+        )
     return float(freq[mask][np.argmax(amp[mask])])
 
 
