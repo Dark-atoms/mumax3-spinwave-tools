@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import re
+import warnings
 from pathlib import Path
 
 import numpy as np
@@ -136,7 +137,9 @@ def read_ovf_series(
     for p in files:
         arr, seconds = read_ovf(p, return_times=True)
         if frames and arr.shape != frames[0].shape:
-            print(f"[mx3sw] skipping {p.name}: shape {arr.shape} != {frames[0].shape}")
+            warnings.warn(
+                f"skipping {p.name}: shape {arr.shape} != {frames[0].shape}", stacklevel=2
+            )
             continue
         frames.append(arr)
         used.append(p)

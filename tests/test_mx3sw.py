@@ -210,7 +210,7 @@ def test_unavailable_time_is_nan_not_a_fabricated_zero(tmp_path, desc):
     np.testing.assert_array_equal(frame, mx3sw.read_ovf(path))
 
 
-def test_series_times_follow_retained_frames_in_filename_order(tmp_path, capsys):
+def test_series_times_follow_retained_frames_in_filename_order(tmp_path):
     for name, shape, desc in [
         ("m003.ovf", (3, 1, 1, 1), ("Total simulation time: 3e-9 s",)),
         ("m001.ovf", (3, 1, 1, 2), ("Total simulation time: 1e-9 s",)),
@@ -218,14 +218,15 @@ def test_series_times_follow_retained_frames_in_filename_order(tmp_path, capsys)
         ("m002.ovf", (3, 1, 1, 1), ()),
     ]:
         _write_ovf2(tmp_path / name, np.ones(shape), desc=desc)
-    files, frames, times = mx3sw.read_ovf_series(tmp_path, return_times=True)
+    with pytest.warns(UserWarning, match=r"skipping m001\.ovf"):
+        files, frames, times = mx3sw.read_ovf_series(tmp_path, return_times=True)
     assert [f.name for f in files] == ["m000.ovf", "m002.ovf", "m003.ovf"]
     np.testing.assert_allclose(times, [0.0, np.nan, 3e-9], equal_nan=True)
     assert times.shape == (frames.shape[0],)
-    old_files, old_frames = mx3sw.read_ovf_series(tmp_path)
+    with pytest.warns(UserWarning, match=r"skipping m001\.ovf"):
+        old_files, old_frames = mx3sw.read_ovf_series(tmp_path)
     assert old_files == files
     np.testing.assert_array_equal(old_frames, frames)
-    assert "skipping m001.ovf" in capsys.readouterr().out
 
 
 def test_legacy_ovf1_time_description(tmp_path):
