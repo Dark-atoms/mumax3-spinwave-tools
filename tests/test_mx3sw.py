@@ -84,6 +84,27 @@ def test_peak_frequency_rejects_a_signal_without_a_peak():
         mx3sw.peak_frequency(np.ones(32), dt=25e-12)  # constant signal
 
 
+@pytest.mark.parametrize("n", [1000, 2000])
+@pytest.mark.parametrize("value", [0.1, -0.7, 0.123456])
+def test_peak_frequency_rejects_constants_with_an_inexact_mean(value, n):
+    signal = np.full(n, value)
+    with pytest.raises(ValueError, match="No signal in the requested frequency range"):
+        mx3sw.peak_frequency(signal, dt=25e-12)
+    with pytest.raises(ValueError, match="No signal in the requested frequency range"):
+        mx3sw.peak_frequency(signal, times=np.arange(n) * 25e-12)
+
+
+def test_peak_frequency_finds_a_weak_peak_on_a_large_offset():
+    t = np.arange(2000) * 25e-12
+    signal = 0.9 + 1e-9 * np.sin(2 * np.pi * 5e9 * t)
+    assert mx3sw.peak_frequency(signal, dt=25e-12) == pytest.approx(5e9, rel=0.01)
+
+
+def test_peak_frequency_rejects_nan():
+    with pytest.raises(ValueError, match="NaN"):
+        mx3sw.peak_frequency([0.1, np.nan, 0.3, 0.2], dt=25e-12)
+
+
 def test_peak_frequency_uneven_times():
     rng = np.random.default_rng(1)
     t = np.cumsum(rng.uniform(20e-12, 30e-12, 800))

@@ -67,8 +67,12 @@ def peak_frequency(signal, dt: float | None = None, fmin: float = 0.0,
                    fmax: float | None = None, **kw) -> float:
     """Frequency (Hz) of the strongest spectral peak between ``fmin`` and ``fmax``.
 
-    Accepts the same ``times=`` keyword as :func:`fft_spectrum`.
+    Accepts the same ``times=`` keyword as :func:`fft_spectrum`. Raises
+    ``ValueError`` if there is no peak to find, for example in a constant signal.
     """
+    signal = np.asarray(signal, dtype=float)
+    if not np.isfinite(signal).all():
+        raise ValueError("The signal contains NaN or infinite values")
     freq, amp = fft_spectrum(signal, dt, **kw)
     mask = freq > fmin
     if fmax is not None:
@@ -76,7 +80,8 @@ def peak_frequency(signal, dt: float | None = None, fmin: float = 0.0,
     if not mask.any():
         raise ValueError("No frequency bins in the requested range")
     freq, amp = freq[mask], amp[mask]
-    if not amp.any():
+    # the mean of a constant signal is not always exact, which leaves about eps * value behind
+    if amp.max() <= 10 * np.finfo(float).eps * np.abs(signal).max():
         raise ValueError("No signal in the requested frequency range")
     return float(freq[np.argmax(amp)])
 
