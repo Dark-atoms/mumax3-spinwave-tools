@@ -3,7 +3,7 @@
 [![tests](https://github.com/Dark-atoms/mumax3-spinwave-tools/actions/workflows/tests.yml/badge.svg)](https://github.com/Dark-atoms/mumax3-spinwave-tools/actions/workflows/tests.yml)
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24375849.svg)](https://doi.org/10.5281/zenodo.24375849)
 [![Python](https://img.shields.io/badge/python-3.9%2B-blue.svg)](https://github.com/Dark-atoms/mumax3-spinwave-tools/blob/main/pyproject.toml)
-[![Version](https://img.shields.io/badge/version-0.5.0-informational.svg)](https://github.com/Dark-atoms/mumax3-spinwave-tools/blob/main/CITATION.cff)
+[![Version](https://img.shields.io/badge/version-0.6.0-informational.svg)](https://github.com/Dark-atoms/mumax3-spinwave-tools/blob/main/CITATION.cff)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](https://github.com/Dark-atoms/mumax3-spinwave-tools/blob/main/LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/Dark-atoms/mumax3-spinwave-tools.svg)](https://github.com/Dark-atoms/mumax3-spinwave-tools/commits)
 
@@ -202,7 +202,7 @@ GitHub's **"Cite this repository"** button (right sidebar) gives APA and BibTeX 
 @software{mandal_mx3sw_2026,
   author  = {Mandal, Subhrojyoti},
   title   = {mx3sw: spin-wave analysis tools for MuMax3},
-  version = {0.5.0},
+  version = {0.6.0},
   year    = {2026},
   doi     = {10.5281/zenodo.24375849},
   url     = {https://github.com/Dark-atoms/mumax3-spinwave-tools},
