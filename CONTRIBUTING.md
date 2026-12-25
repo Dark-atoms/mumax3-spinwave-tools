@@ -17,7 +17,7 @@ If the problem is with a particular OVF or `table.txt` file, attaching a small e
 ```bash
 git clone https://github.com/Dark-atoms/mumax3-spinwave-tools.git
 cd mumax3-spinwave-tools
-python -m pip install -e ".[test]"
+python -m pip install -e ".[plot,test]"
 python -m pytest
 ```
 

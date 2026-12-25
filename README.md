@@ -43,9 +43,15 @@ The OVF reader gives arrays shaped `(component, z, y, x)`, the same layout as `m
 **Requirements:** Python 3.9+, with NumPy, SciPy and pandas (installed automatically). Matplotlib is optional, for plotting.
 
 ```bash
+pip install mx3sw                 # or, with plotting: pip install "mx3sw[plot]"
+```
+
+To run the examples, or to change the code and run its tests, install from a copy of the repository instead:
+
+```bash
 git clone https://github.com/Dark-atoms/mumax3-spinwave-tools
 cd mumax3-spinwave-tools
-pip install -e ".[plot,test]"     # or just: pip install -e .
+pip install -e ".[plot,test]"
 ```
 
 | Extra | Adds | Needed for |
