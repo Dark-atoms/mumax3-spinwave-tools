@@ -37,7 +37,7 @@ def run_mumax3(script: str, name: str, workdir=".", mumax3: str = "mumax3", verb
     scriptfile = workdir / f"{name}.mx3"
     scriptfile.write_text(script, encoding="utf-8")
 
-    p = subprocess.run([mumax3, str(scriptfile)], cwd=workdir, capture_output=True, text=True)
+    p = subprocess.run([mumax3, scriptfile.name], cwd=workdir, capture_output=True, text=True)
     if verbose or p.returncode != 0:
         print(p.stdout)
         print(p.stderr)
