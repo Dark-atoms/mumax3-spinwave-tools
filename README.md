@@ -227,7 +227,7 @@ See [CONTRIBUTING.md](https://github.com/Dark-atoms/mumax3-spinwave-tools/blob/m
 2. Add a test for new behaviour in `tests/test_mx3sw.py`.
 3. Run `python -m pytest` and open a pull request describing the change.
 
-Thanks to [jwalith4418-Mj](https://github.com/jwalith4418-Mj) for adding OVF simulation-time support (#3), and to [Eljees](https://github.com/Eljees) for the `mx3sw peak` command (#7).
+Thanks to [jwalith4418-Mj](https://github.com/jwalith4418-Mj) for adding OVF simulation-time support (#3), to [Eljees](https://github.com/Eljees) for the `mx3sw peak` command (#7), to [zawarudo-coder](https://github.com/zawarudo-coder) for its `--fmin` and `--fmax` options and clearer warnings and errors (#12, #13, #14), and to [ramlokesh05](https://github.com/ramlokesh05) for testing Python 3.9 and the plotting code on every change (#16).
 
 ## License
 
