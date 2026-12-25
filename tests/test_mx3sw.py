@@ -347,3 +347,14 @@ def test_run_mumax3_relative_workdir(tmp_path, monkeypatch):
     table, outdir = mx3sw.run_mumax3(script, "sample", workdir="runs", mumax3=sys.executable)
     assert outdir == Path("runs/sample.out")
     assert table["mx"].iloc[0] == pytest.approx(0.25)
+
+
+@pytest.mark.parametrize("workdir", [".", "runs"])
+def test_run_mumax3_name_with_subfolder(tmp_path, monkeypatch, workdir):
+    import sys
+
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / workdir / "sweep").mkdir(parents=True)
+    table, outdir = mx3sw.run_mumax3("print('ok')", "sweep/b10mT", workdir=workdir, mumax3=sys.executable)
+    assert table is None
+    assert (tmp_path / workdir / "sweep" / "b10mT.mx3").exists()
