@@ -330,3 +330,20 @@ def test_plot_dispersion_rejects_bad_input():
         mx3sw.plot_dispersion(k, f, power.T)
     with pytest.raises(ValueError, match="k_unit"):
         mx3sw.plot_dispersion(k, f, power, k_unit="1/m")
+
+
+def test_run_mumax3_relative_workdir(tmp_path, monkeypatch):
+    import sys
+    from pathlib import Path
+
+    monkeypatch.chdir(tmp_path)
+    # Run the generated file as Python to exercise path resolution without MuMax3.
+    script = (
+        "from pathlib import Path\n"
+        "out = Path('sample.out')\n"
+        "out.mkdir()\n"
+        "out.joinpath('table.txt').write_text('# t (s)\\tmx ()\\n0\\t0.25\\n')\n"
+    )
+    table, outdir = mx3sw.run_mumax3(script, "sample", workdir="runs", mumax3=sys.executable)
+    assert outdir == Path("runs/sample.out")
+    assert table["mx"].iloc[0] == pytest.approx(0.25)
