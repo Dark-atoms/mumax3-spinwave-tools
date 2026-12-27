@@ -161,6 +161,9 @@ def test_peak_cli_reports_missing_column(tmp_path, capsys, header, missing):
     result = capsys.readouterr()
     assert exc.value.code == 2
     assert f"missing column {missing!r}" in result.err
+    assert "available:" in result.err
+    for column in header.split("\t"):
+        assert column.split()[0] in result.err
     assert not result.out
 
 
