@@ -116,15 +116,29 @@ def dispersion_map(m_tx, dt: float, dx: float, window: bool = True):
     return k, f[order], power[order]
 
 
-def wavelength_from_profile(x, profile, min_height: float = 0.0) -> float:
+def wavelength_from_profile(x, profile, min_height: float = 0.0, *,
+                            prominence_fraction: float = 0.1) -> float:
     """Average wavelength from the spacing of maxima in a 1D spin-wave profile.
+
+    In addition to the absolute height cutoff ``min_height``, require a peak
+    prominence of at least ``prominence_fraction`` times the profile's
+    peak-to-peak range over finite samples. The fraction must be between
+    0 and 1. The default (0.1) suppresses small noise peaks.
+    Use a smaller fraction for weak peaks or zero for height filtering alone.
 
     Returns ``nan`` if fewer than two peaks are found.
     """
     from scipy.signal import find_peaks
 
     x = np.asarray(x, dtype=float)
-    peaks, _ = find_peaks(np.asarray(profile, dtype=float), height=min_height)
+    profile = np.asarray(profile, dtype=float)
+    if not 0 <= prominence_fraction <= 1:
+        raise ValueError("prominence_fraction must be between 0 and 1")
+    finite = profile[np.isfinite(profile)]
+    if finite.size == 0:
+        return float("nan")
+    prominence = prominence_fraction * np.ptp(finite) if prominence_fraction else None
+    peaks, _ = find_peaks(profile, height=min_height, prominence=prominence)
     if len(peaks) < 2:
         return float("nan")
     return float(np.mean(np.diff(x[peaks])))
