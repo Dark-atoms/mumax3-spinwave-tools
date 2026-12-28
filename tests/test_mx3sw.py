@@ -273,6 +273,29 @@ def test_series_times_follow_retained_frames_in_filename_order(tmp_path):
     np.testing.assert_array_equal(old_frames, frames)
 
 
+@pytest.mark.parametrize("version", ["OVF 2.0", "OVF 1.0"])
+def test_read_ovf_cellsize(tmp_path, version):
+    path = tmp_path / "m.ovf"
+    path.write_text(
+        f"# OOMMF {version}\n# Segment count: 1\n# Begin: Segment\n# Begin: Header\n"
+        "# xnodes: 2\n# ynodes: 1\n# znodes: 1\n"
+        "# xstepsize: 5e-9\n# ystepsize: 4e-9\n# zstepsize: 3e-9\n"
+        "# End: Header\n# Begin: Data Text\nnot numbers\n",
+        encoding="utf-8",
+    )
+    assert mx3sw.read_ovf_cellsize(path) == pytest.approx((5e-9, 4e-9, 3e-9))
+
+
+def test_read_ovf_cellsize_needs_the_header_stepsizes(tmp_path):
+    path = tmp_path / "m.ovf"
+    path.write_text(
+        "# OOMMF OVF 2.0\n# Begin: Header\n# xnodes: 2\n# End: Header\n# Begin: Data Text\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(ValueError, match="xstepsize"):
+        mx3sw.read_ovf_cellsize(path)
+
+
 def test_legacy_ovf1_time_description(tmp_path):
     path = tmp_path / "m.ovf"
     data = np.ones((3, 1, 1, 1))

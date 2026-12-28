@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-__all__ = ["read_table", "read_ovf", "read_ovf_series"]
+__all__ = ["read_table", "read_ovf", "read_ovf_cellsize", "read_ovf_series"]
 
 # Check values defined by the OVF 2.0 specification
 _CHECK4 = 1234567.0
@@ -117,6 +117,24 @@ def read_ovf(path, *, return_times: bool = False) -> np.ndarray | tuple[np.ndarr
     if return_times:
         return array, meta.get("simulation_time", float("nan"))
     return array
+
+
+def read_ovf_cellsize(path) -> tuple[float, float, float]:
+    """Cell size ``(dx, dy, dz)`` in metres from an OVF header.
+
+    Reads only the header, not the data. Raises ``ValueError`` when the header
+    has no ``xstepsize``, ``ystepsize`` or ``zstepsize``.
+    """
+    path = Path(path)
+    with path.open("rb") as f:
+        f.readline()  # "# OOMMF OVF 2.0" (or 1.0)
+        meta = _parse_header(f)
+    sizes = []
+    for key in ("xstepsize", "ystepsize", "zstepsize"):
+        if key not in meta:
+            raise ValueError(f"{path}: OVF header has no {key}")
+        sizes.append(float(meta[key]))
+    return sizes[0], sizes[1], sizes[2]
 
 
 def read_ovf_series(
