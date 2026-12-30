@@ -14,7 +14,7 @@ Small, tested Python helpers for the analysis steps that come up in almost every
 - **Spectra**: windowed FFT of a time signal and its peak frequency (FMR, mode frequencies), with resampling for the uneven save times of `table.txt`
 - **Dispersion**: 2D FFT of m(t, x) → f(k) map, and `plot_dispersion` to draw it on a log scale with an optional theory curve
 - **Wavelength**: from peak spacing along a spin-wave profile
-- **Theory checks**: in-plane Kittel formula, exchange dispersion, Kittel fit for Msat
+- **Theory checks**: in-plane and out-of-plane Kittel formulas, exchange dispersion, Kittel fit for Msat
 - **Run**: write a script, run MuMax3, get the table back
 
 The OVF reader gives arrays shaped `(component, z, y, x)`, the same layout as `mumax3-convert -numpy`.
@@ -137,6 +137,7 @@ Everything is importable from the top-level `mx3sw` package.
 | `phase` | `fit_travelling_wave(x, z)` | Wave number and decay length from a phasor profile |
 | `plot` | `plot_dispersion(k, f, power, ...)` | Log-scale f(k) map, with optional theory curve |
 | `theory` | `kittel_inplane(B, Ms)` | In-plane thin-film Kittel frequency |
+| `theory` | `kittel_outofplane(B, Ms, Ku=0, gamma=GAMMA)` | Out-of-plane thin-film Kittel frequency, `nan` below the stability threshold |
 | `theory` | `exchange_dispersion(k, B, Aex, Ms)` | Exchange spin-wave dispersion |
 | `theory` | `film_dispersion(k, B, Ms, Aex, thickness, geometry, Ku=0)` | Thin-film dispersion with dipolar terms: backward volume, Damon-Eshbach or forward volume |
 | `theory` | `fit_kittel_ms(B, f)` | Fit Msat from an f(B) sweep |
@@ -179,15 +180,18 @@ The tests use synthetic data (OVF round-trips, known sine waves, known Kittel cu
 ## Formulas
 
 - Kittel (in-plane thin film): f = γ/2π · √(B (B + μ₀Mₛ))
+- Kittel (out-of-plane thin film) gives f = γ/2π · (B − μ₀Mₛ + 2Kᵤ/Mₛ). The frequency is zero at the stability threshold and `nan` below it.
 - Exchange dispersion: f = γ/2π · (B + 2A_ex k² / Mₛ)
 
-- Thin film with dipolar terms (`film_dispersion`): f = γ/2π · √(b₁ b₂), with Bₖ = B + 2A_ex k² / Mₛ and P = 1 − (1 − e^(−kd)) / (kd):
+- Thin film with dipolar terms (`film_dispersion`): f = γ/2π · √(b₁ b₂), with Bₖ = B + 2A_ex k² / Mₛ and P = 1 − (1 − e^(−kd)) / (kd). The table assumes `Ku=0`.
 
 | Geometry | Magnetisation | b₁ | b₂ |
 |---|---|---|---|
 | `"BV"` backward volume | in plane, along k | Bₖ | Bₖ + μ₀Mₛ (1 − P) |
 | `"DE"` Damon-Eshbach | in plane, across k | Bₖ + μ₀Mₛ P | Bₖ + μ₀Mₛ (1 − P) |
 | `"FV"` forward volume | out of plane | Bₖ − μ₀Mₛ | b₁ + μ₀Mₛ P |
+
+At k = 0 in the forward-volume geometry, P = 0 and both effective fields reduce to B − μ₀Mₛ + 2Kᵤ/Mₛ, giving the out-of-plane Kittel formula.
 
 Dipolar contributions are not included in `exchange_dispersion`; use it as a guide for short wavelengths. `film_dispersion` is the lowest mode of an infinite film (B. A. Kalinikos and A. N. Slavin, [J. Phys. C 19, 7013 (1986)](https://doi.org/10.1088/0022-3719/19/35/014)). A narrow strip will differ, because its edges change the internal field.
 

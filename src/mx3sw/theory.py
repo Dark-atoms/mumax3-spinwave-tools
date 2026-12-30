@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import numpy as np
 
-__all__ = ["MU0", "GAMMA", "kittel_inplane", "exchange_dispersion", "film_dispersion",
-           "fit_kittel_ms"]
+__all__ = ["MU0", "GAMMA", "kittel_inplane", "kittel_outofplane", "exchange_dispersion",
+           "film_dispersion", "fit_kittel_ms"]
 
 MU0 = 4e-7 * np.pi  # vacuum permeability (T m / A)
 GAMMA = 1.7595e11   # electron gyromagnetic ratio (rad / s / T), MuMax3 default
@@ -18,6 +18,19 @@ def kittel_inplane(B, Ms: float, gamma: float = GAMMA):
     """
     B = np.asarray(B, dtype=float)
     return gamma / (2 * np.pi) * np.sqrt(B * (B + MU0 * Ms))
+
+
+def kittel_outofplane(B, Ms: float, Ku: float = 0.0, gamma: float = GAMMA):
+    """Out-of-plane Kittel FMR frequency (Hz) of a thin film.
+
+    f = gamma / (2 pi) * (B - mu0 Ms + 2 Ku / Ms), where B is in tesla,
+    Ms is in A/m, and Ku is the uniaxial anisotropy density (J/m^3) for a
+    perpendicular easy axis. Returns ``nan`` below the out-of-plane stability
+    threshold and zero at the threshold.
+    """
+    B = np.asarray(B, dtype=float)
+    effective_field = B - (MU0 * Ms - 2 * Ku / Ms)
+    return gamma / (2 * np.pi) * np.where(effective_field >= 0, effective_field, np.nan)
 
 
 def exchange_dispersion(k, B: float, Aex: float, Ms: float, gamma: float = GAMMA):
