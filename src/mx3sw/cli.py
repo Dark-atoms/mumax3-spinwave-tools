@@ -24,7 +24,8 @@ def main(argv=None):
 
     for column in ("t", args.column):
         if column not in table.columns:
-            peak.error(f"{args.table}: missing column {column!r}")
+            available = ", ".join(table.columns)
+            peak.error(f"{args.table}: missing column {column!r} (available: {available})")
 
     try:
         frequency = peak_frequency(table[args.column], times=table["t"], fmin=args.fmin, fmax=args.fmax)
