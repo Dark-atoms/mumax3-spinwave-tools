@@ -128,6 +128,7 @@ Everything is importable from the top-level `mx3sw` package.
 | `io` | `read_table(path)` | MuMax3 `table.txt` → pandas DataFrame |
 | `io` | `read_ovf(path, return_times=False)` | One OVF file → array `(component, z, y, x)` |
 | `io` | `read_ovf_series(folder, pattern="m*.ovf", return_times=False)` | A series of OVF files → array `(time, component, z, y, x)` |
+| `io` | `read_ovf_cellsize(path)` | OVF header → cell size `(dx, dy, dz)` in metres |
 | `spectrum` | `fft_spectrum(signal, dt, window="hann")` | Windowed FFT of a time signal |
 | `spectrum` | `peak_frequency(signal, dt=None, fmin=0, fmax=None, times=...)` | Frequency of the strongest peak |
 | `spectrum` | `resample_uniform(times, signal)` | Resample unevenly saved data onto an even time grid |
