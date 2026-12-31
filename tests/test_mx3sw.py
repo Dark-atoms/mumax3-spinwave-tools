@@ -260,6 +260,34 @@ def test_kittel_fit_recovers_ms():
     assert ms == pytest.approx(8e5, rel=1e-4)
 
 
+def test_kittel_outofplane_scalar_array_and_stability():
+    Ms = 8e5
+    Ku = 2.5e4
+    gamma = 1.7e11
+    threshold = mx3sw.MU0 * Ms - 2 * Ku / Ms
+
+    stable = mx3sw.kittel_outofplane(threshold + 0.2, Ms, Ku=Ku, gamma=gamma)
+    assert np.isscalar(stable)
+    assert stable == pytest.approx(gamma / (2 * np.pi) * 0.2)
+
+    fields = np.array([threshold + 0.2, threshold, threshold - 0.2])
+    frequencies = mx3sw.kittel_outofplane(fields, Ms, Ku=Ku, gamma=gamma)
+    assert frequencies.shape == fields.shape
+    assert frequencies[0] == pytest.approx(stable)
+    assert frequencies[1] == pytest.approx(0.0)
+    assert np.isnan(frequencies[2])
+    assert "kittel_outofplane" in mx3sw.__all__
+
+
+def test_kittel_outofplane_matches_forward_volume_at_zero_wavevector():
+    Ms = 8e5
+    B = mx3sw.MU0 * Ms + 0.2
+    kittel = mx3sw.kittel_outofplane(B, Ms)
+    forward_volume = mx3sw.film_dispersion(0, B, Ms, 1.3e-11, 80e-9, "FV")
+    assert kittel == pytest.approx(mx3sw.GAMMA / (2 * np.pi) * 0.2)
+    assert kittel == pytest.approx(forward_volume)
+
+
 def test_exchange_dispersion_k0_is_larmor():
     assert mx3sw.exchange_dispersion(0.0, 0.1, 13e-12, 8e5) == pytest.approx(mx3sw.GAMMA * 0.1 / (2 * np.pi))
 
