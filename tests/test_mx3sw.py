@@ -220,6 +220,39 @@ def test_wavelength_from_profile():
     assert mx3sw.wavelength_from_profile(x, np.cos(2 * np.pi * x / 1.5e-6)) == pytest.approx(1.5e-6, rel=0.01)
 
 
+@pytest.mark.parametrize("noise", [0.01, 0.03])
+def test_wavelength_from_noisy_profile(noise):
+    x = np.arange(1000) * 5e-9
+    profile = np.cos(2 * np.pi * x / 400e-9)
+    profile += noise * np.random.default_rng(0).normal(size=x.size)
+    assert mx3sw.wavelength_from_profile(x, profile) == pytest.approx(400e-9, rel=0.01)
+
+
+def test_wavelength_prominence_fraction():
+    x = np.arange(7)
+    profile = [0, 10, 0, 0.5, 0, 10, 0]
+    assert mx3sw.wavelength_from_profile(x, profile) == 4
+    assert mx3sw.wavelength_from_profile(x, profile, prominence_fraction=0.04) == 2
+    assert mx3sw.wavelength_from_profile(x, profile, prominence_fraction=0) == 2
+    assert mx3sw.wavelength_from_profile(x, profile, 1, prominence_fraction=0) == 4
+
+
+def test_wavelength_with_missing_sample():
+    profile = [0, 1, 0, np.nan, 0, 1, 0]
+    assert mx3sw.wavelength_from_profile(np.arange(len(profile)), profile) == 4
+
+
+@pytest.mark.parametrize("fraction", [-0.1, 1.1, np.nan])
+def test_wavelength_invalid_prominence_fraction(fraction):
+    with pytest.raises(ValueError, match="prominence_fraction"):
+        mx3sw.wavelength_from_profile([0, 1, 2], [0, 1, 0], prominence_fraction=fraction)
+
+
+@pytest.mark.parametrize("profile", [[], [1, 1, 1], [0, 1, 0]])
+def test_wavelength_without_two_peaks(profile):
+    assert np.isnan(mx3sw.wavelength_from_profile(np.arange(len(profile)), profile))
+
+
 def test_kittel_fit_recovers_ms():
     B = np.linspace(0.01, 0.15, 15)
     f = mx3sw.kittel_inplane(B, 8e5)
